@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>POTLENG Admin Portal (Test Mode)</title>
+    <link rel="stylesheet" href="./assets/css/style.css">
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -129,148 +130,196 @@
     </style>
 </head>
 <body>
-    <div class="container">
-        <div id="admin-login" style="display: block;">
-            <h2>POTLENG Admin Portal (TEST MODE)</h2>
-            <div class="info-box">
-                <strong>Quick Test Login:</strong><br>
-                Email: admin@potleng.test<br>
-                Password: 123456789<br>
-                <small>(This is a demo mode to test the interface)</small>
-            </div>
-            <input type="email" id="admin-email" placeholder="Admin Email" value="admin@potleng.test">
-            <input type="password" id="admin-password" placeholder="Password" value="123456789">
-            <button id="login-btn">Login</button>
-            <div id="login-error" class="error"></div>
-            <div id="login-success" class="success"></div>
-        </div>
-        <div id="admin-portal" style="display: none;">
-            <h2>User Management
-                <button class="logout-btn" id="logout-btn">Logout</button>
-            </h2>
+    <div class="admin-container">
+        <h2>Admin Login</h2>
+        <div id="debugPanel" class="debug-panel"></div>
+        <form id="adminLoginForm">
+            <label for="adminEmail">Email:</label>
+            <input type="email" id="adminEmail" required value="admin@potleng.test"><br><br>
+            <label for="adminPassword">Password:</label>
+            <input type="password" id="adminPassword" required value="123456789"><br><br>
+            <button type="submit" id="loginBtn">Login</button>
+        </form>
+        <div id="dashboard" class="dashboard" style="display:none;">
+            <h3>User Management</h3>
+            <button id="logoutBtn">Logout</button>
             <div class="stats">
                 <div class="stat-box">
-                    <h3 id="total-users">3</h3>
+                    <h3 id="total-users">0</h3>
                     <p>Total Users</p>
                 </div>
                 <div class="stat-box">
-                    <h3 id="approved-users">1</h3>
+                    <h3 id="approved-users">0</h3>
                     <p>Approved Users</p>
                 </div>
                 <div class="stat-box">
-                    <h3 id="pending-users">2</h3>
+                    <h3 id="pending-users">0</h3>
                     <p>Pending Approval</p>
                 </div>
             </div>
-            <h3>User List</h3>
-            <div id="user-list">
-                <!-- Sample users will be added here -->
-            </div>
-            <div class="info-box" style="margin-top: 20px;">
-                <strong>Note:</strong> This is a demo version. To use the real Firebase-powered admin portal, you need to:
-                <ol>
-                    <li>Create admin user in Firebase Authentication</li>
-                    <li>Create admin document in Firestore</li>
-                    <li>Use the main admin.html instead of this test file</li>
-                </ol>
-            </div>
+            <div class="user-list" id="user-list"></div>
         </div>
     </div>
 
-    <script>
-        // Simple test login
-        document.getElementById('login-btn').addEventListener('click', function() {
-            const email = document.getElementById('admin-email').value;
-            const password = document.getElementById('admin-password').value;
-            const errorDiv = document.getElementById('login-error');
-            const successDiv = document.getElementById('login-success');
-            
-            errorDiv.textContent = '';
-            successDiv.textContent = '';
-            
-            if (email === 'admin@potleng.test' && password === '123456789') {
-                successDiv.textContent = 'Login successful! Loading dashboard...';
-                setTimeout(() => {
-                    document.getElementById('admin-login').style.display = 'none';
-                    document.getElementById('admin-portal').style.display = 'block';
-                    loadTestUsers();
-                }, 500);
-            } else {
-                errorDiv.textContent = 'Invalid credentials. Use admin@potleng.test / 123456789';
+        <!-- Add Firebase SDKs -->
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
+import { getFirestore, collection, onSnapshot, query, orderBy, doc, updateDoc } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+
+// Firebase config
+const firebaseConfig = {
+    apiKey: "AIzaSyDy4IfPYjtak1UMvRwhQOmH9GQ59DxhDVU",
+    authDomain: "potleng-7241b.firebaseapp.com",
+    projectId: "potleng-7241b",
+    storageBucket: "potleng-7241b.firebasestorage.app",
+    messagingSenderId: "735958878111",
+    appId: "1:735958878111:web:b0fae4ec431384a2529faa",
+    measurementId: "G-VFFSMXDNM9"
+};
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const ADMIN_EMAIL = "admin@potleng.test";
+
+const debugPanel = document.getElementById('debugPanel');
+function showDebug(msg){ if(debugPanel){ debugPanel.textContent = msg; debugPanel.style.display='block'; } }
+function clearDebug(){ if(debugPanel){ debugPanel.textContent = ''; debugPanel.style.display='none'; } }
+
+// Auth state listener
+onAuthStateChanged(auth, (user) => {
+    const form = document.getElementById('adminLoginForm');
+    const dash = document.getElementById('dashboard');
+    if (user && user.email && user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
+        if (form) form.style.display = 'none';
+        if (dash) dash.style.display = '';
+        if (!dash.__loaded) { loadUsers(); loadAuditLog(); dash.__loaded = true; }
+    } else {
+        if (form) form.style.display = '';
+        if (dash) dash.style.display = 'none';
+    }
+});
+
+// Login via form submit
+const loginForm = document.getElementById('adminLoginForm');
+const loginBtn = document.getElementById('loginBtn');
+if (loginForm) {
+    loginForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        clearDebug();
+        const email = document.getElementById('adminEmail').value;
+        const password = document.getElementById('adminPassword').value;
+        try {
+            await signInWithEmailAndPassword(auth, email, password);
+            if (email.toLowerCase() !== ADMIN_EMAIL.toLowerCase()) {
+                await signOut(auth);
+                showDebug('Access denied: You are not authorized as admin.');
             }
-        });
-        
-        // Enter key support
-        document.getElementById('admin-password').addEventListener('keypress', function(e) {
-            if (e.key === 'Enter') {
-                document.getElementById('login-btn').click();
-            }
-        });
-        
-        // Load sample users
-        function loadTestUsers() {
-            const userList = document.getElementById('user-list');
-            const sampleUsers = [
-                { email: 'john.doe@example.com', approved: true, created: '2025-11-01' },
-                { email: 'jane.smith@example.com', approved: false, created: '2025-11-05' },
-                { email: 'test.user@example.com', approved: false, created: '2025-11-06' }
-            ];
-            
-            userList.innerHTML = '';
-            sampleUsers.forEach((user, index) => {
-                const userDiv = document.createElement('div');
-                userDiv.className = 'user-item';
-                userDiv.innerHTML = `
-                    <div class="user-info">
-                        <strong>${user.email}</strong><br>
-                        <small>User ID: test-uid-${index}</small><br>
-                        <span class="${user.approved ? 'status-approved' : 'status-pending'}">
-                            Status: ${user.approved ? 'Approved ✓' : 'Pending Approval ⏳'}
-                        </span><br>
-                        <small>Created: ${user.created}</small>
-                    </div>
-                    <div class="user-actions">
-                        <button onclick="approveUser('${user.email}', ${index})">
-                            ${user.approved ? 'Re-approve' : 'Approve'}
-                        </button>
-                        <button class="suspend" onclick="suspendUser('${user.email}', ${index})">
-                            Suspend
-                        </button>
-                    </div>
-                `;
-                userList.appendChild(userDiv);
-            });
+        } catch (err) {
+            showDebug(err.message || 'Login failed.');
         }
-        
-        // Approve user
-        function approveUser(email, index) {
-            if (confirm(`Approve user: ${email}?`)) {
-                alert(`User ${email} has been approved!`);
-                // Update stats
-                document.getElementById('approved-users').textContent = 
-                    parseInt(document.getElementById('approved-users').textContent) + 1;
-                document.getElementById('pending-users').textContent = 
-                    parseInt(document.getElementById('pending-users').textContent) - 1;
-            }
-        }
-        
-        // Suspend user
-        function suspendUser(email, index) {
-            if (confirm(`Suspend user: ${email}?`)) {
-                alert(`User ${email} has been suspended!`);
-                // Update stats
-                document.getElementById('approved-users').textContent = 
-                    parseInt(document.getElementById('approved-users').textContent) - 1;
-                document.getElementById('pending-users').textContent = 
-                    parseInt(document.getElementById('pending-users').textContent) + 1;
-            }
-        }
-        
-        // Logout
-        document.getElementById('logout-btn').addEventListener('click', function() {
-            document.getElementById('admin-login').style.display = 'block';
-            document.getElementById('admin-portal').style.display = 'none';
+    });
+}
+
+// Logout button
+const logoutBtn = document.getElementById('logoutBtn');
+if (logoutBtn) {
+    logoutBtn.addEventListener('click', async () => {
+        await signOut(auth);
+        const form = document.getElementById('adminLoginForm');
+        const dash = document.getElementById('dashboard');
+        if (form) form.style.display = '';
+        if (dash) dash.style.display = 'none';
+    });
+}
+
+// Live user list with actions
+function loadUsers() {
+    const q = query(collection(db, 'users'), orderBy('created_at', 'desc'));
+    onSnapshot(q, (snapshot) => {
+        const userList = document.getElementById('user-list');
+        userList.innerHTML = '';
+        let totalUsers = 0, approvedCount = 0, pendingCount = 0;
+        snapshot.forEach((docSnap) => {
+            const user = docSnap.data();
+            const userId = docSnap.id;
+            totalUsers++;
+            if (user.approved) approvedCount++; else pendingCount++;
+            const userDiv = document.createElement('div');
+            userDiv.className = 'user-item';
+            userDiv.innerHTML = `
+                <div class="user-info">
+                    <strong>${user.email || 'No email'}</strong><br>
+                    <small>User ID: ${userId}</small><br>
+                    <span class="${user.approved ? 'status-approved' : 'status-pending'}">
+                        Status: ${user.approved ? 'Approved ✓' : 'Pending Approval ⏳'}
+                    </span><br>
+                    <small>Created: ${user.created_at ? new Date(user.created_at.toDate()).toLocaleString() : 'N/A'}</small>
+                </div>
+                <div class="user-actions">
+                    <button onclick="approveUser('${userId}', '${user.email || ''}')">${user.approved ? 'Re-approve' : 'Approve'}</button>
+                    <button class="suspend" onclick="suspendUser('${userId}', '${user.email || ''}')">Suspend</button>
+                </div>`;
+            userList.appendChild(userDiv);
         });
-    </script>
+        document.getElementById('total-users').textContent = totalUsers;
+        document.getElementById('approved-users').textContent = approvedCount;
+        document.getElementById('pending-users').textContent = pendingCount;
+    }, () => {
+        document.getElementById('user-list').innerHTML = '<p class="error">Error loading users.</p>';
+    });
+}
+
+// Approve / Suspend actions
+async function approveUser(userId, userEmail){
+    if (!confirm(`Approve user: ${userEmail}?`)) return;
+    try {
+        await updateDoc(doc(db, 'users', userId), { approved: true, approved_at: new Date(), approved_by: auth.currentUser?.email || ADMIN_EMAIL });
+        alert(`User ${userEmail} approved successfully!`);
+    } catch (e) {
+        alert('Failed to approve user: ' + (e.message || e));
+    }
+}
+async function suspendUser(userId, userEmail){
+    if (!confirm(`Suspend user: ${userEmail}?`)) return;
+    try {
+        await updateDoc(doc(db, 'users', userId), { approved: false, suspended_at: new Date(), suspended_by: auth.currentUser?.email || ADMIN_EMAIL });
+        alert(`User ${userEmail} suspended successfully!`);
+    } catch (e) {
+        alert('Failed to suspend user: ' + (e.message || e));
+    }
+}
+window.approveUser = approveUser;
+window.suspendUser = suspendUser;
+
+// Live audit log feed (optional monitoring)
+function loadAuditLog() {
+    const dash = document.getElementById('dashboard');
+    let logDiv = document.getElementById('audit-log-container');
+    if (!logDiv) {
+        logDiv = document.createElement('div');
+        logDiv.id = 'audit-log-container';
+        logDiv.className = 'info-box';
+        logDiv.innerHTML = '<h3>Live Audit Log</h3><div id="audit-log-feed">Loading...</div>';
+        dash.appendChild(logDiv);
+    }
+    const q = query(collection(db, 'audit'), orderBy('timestamp', 'desc'));
+    onSnapshot(q, (snapshot) => {
+        const feed = document.getElementById('audit-log-feed');
+        feed.innerHTML = '';
+        snapshot.forEach((docSnap) => {
+            const log = docSnap.data();
+            const entry = document.createElement('div');
+            entry.style.marginBottom = '8px';
+            entry.innerHTML = `<strong>${log.action || 'Event'}</strong> by <em>${log.user || 'Unknown'}</em> at ${log.timestamp ? new Date(log.timestamp.toDate()).toLocaleString() : 'N/A'}<br><small>${log.details || ''}</small>`;
+            feed.appendChild(entry);
+        });
+    }, () => {
+        const feed = document.getElementById('audit-log-feed');
+        if (feed) feed.innerHTML = '<span class="error">Error loading audit log.</span>';
+    });
+}
+</script>
 </body>
 </html>
