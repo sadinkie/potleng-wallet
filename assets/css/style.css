@@ -1,0 +1,440 @@
+body {
+  height: 100vh;
+  background: linear-gradient(135deg, #4e54c8, #8f94fb);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.login-container {
+  background: #ffffff;
+  border-radius: 15px;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+  width: 350px;
+  padding: 30px;
+  text-align: center;
+}
+
+.wallet-icon {
+  width: 80px;
+  margin-bottom: 15px;
+}
+
+h1 {
+  text-align: center;
+  font-size: 2rem;
+  color: #4e54c8;
+  margin-bottom: 0.25rem;
+}
+
+.input-group {
+  text-align: left;
+  margin-bottom: 15px;
+}
+
+label {
+  font-weight: bold;
+  font-size: 14px;
+  color: #555;
+}
+
+input {
+  width: 100%;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  margin-top: 5px;
+  font-size: 14px;
+  outline: none;
+  transition: 0.3s;
+}
+
+input:focus {
+  border-color: #4e73df;
+  box-shadow: 0 0 5px rgba(78, 115, 223, 0.5);
+}
+
+.login-btn {
+  background: #4e73df;
+  color: white;
+  border: none;
+  padding: 10px;
+  width: 100%;
+  border-radius: 8px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+
+.login-btn:hover {
+  background: #2e59d9;
+}
+
+.signup-link {
+  margin-top: 15px;
+  font-size: 14px;
+}
+
+.signup-link a {
+  color: #4e73df;
+  text-decoration: none;
+}
+
+.signup-link a:hover {
+  text-decoration: underline;
+}
+
+p {
+  font-weight: light;
+}
+
+/* --- LOGIN PAGE STYLES (scoped to login/register panels) --- */
+#login-panel, #register-panel {
+  background: #ffffff;
+  border-radius: 15px;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+  width: 350px;
+  padding: 30px;
+  text-align: center;
+  margin: auto;
+}
+#login-panel h2, #register-panel h2 {
+  color: #4e54c8;
+  font-size: 2rem;
+  margin-bottom: 0.25rem;
+}
+#login-panel .field, #register-panel .field {
+  text-align: left;
+  margin-bottom: 15px;
+}
+#login-panel label, #register-panel label {
+  font-weight: bold;
+  font-size: 14px;
+  color: #555;
+}
+#login-panel input, #register-panel input {
+  width: 100%;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  margin-top: 5px;
+  font-size: 14px;
+  outline: none;
+  transition: 0.3s;
+}
+#login-panel input:focus, #register-panel input:focus {
+  border-color: #4e73df;
+  box-shadow: 0 0 5px rgba(78, 115, 223, 0.5);
+}
+#login-panel .btn, #register-panel .btn {
+  background: #4e73df;
+  color: white;
+  border: none;
+  padding: 10px;
+  width: 100%;
+  border-radius: 8px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+#login-panel .btn:hover, #register-panel .btn:hover {
+  background: #2e59d9;
+}
+#login-panel .muted, #register-panel .muted {
+  margin-top: 15px;
+  font-size: 14px;
+}
+#login-panel .muted a, #register-panel .muted a {
+  color: #4e73df;
+  text-decoration: none;
+}
+#login-panel .muted a:hover, #register-panel .muted a:hover {
+  text-decoration: underline;
+}
+
+/* --- SIGNUP PAGE STYLES --- */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap');
+
+.container {
+  background: #fff;
+  border-radius: 20px;
+  padding: 2rem;
+  box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+  width: 90%;
+  max-width: 400px;
+  margin: 40px auto;
+}
+
+.signup-form h1 {
+  text-align: center;
+  font-size: 2rem;
+  color: #4e54c8;
+  margin-bottom: 0.25rem;
+  font-family: 'Inter', sans-serif;
+}
+
+.subtitle {
+  text-align: center;
+  font-size: 0.95rem;
+  color: #777;
+  margin-bottom: 1.5rem;
+}
+
+.form-group {
+  margin-bottom: 1.2rem;
+}
+
+.form-group label {
+  display: block;
+  font-size: 0.9rem;
+  color: #333;
+  margin-bottom: 0.4rem;
+}
+
+.form-group input {
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid #ccc;
+  border-radius: 10px;
+  font-size: 1rem;
+  transition: border 0.3s;
+  font-family: 'Inter', sans-serif;
+}
+
+.form-group input:focus {
+  border-color: #8f94fb;
+  outline: none;
+}
+
+.signup-button {
+  width: 100%;
+  background: linear-gradient(135deg, #ff6a00, #ffb347);
+  color: white;
+  font-weight: bold;
+  border: none;
+  padding: 0.9rem;
+  font-size: 1rem;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.3s;
+  margin-top: 0.5rem;
+  font-family: 'Inter', sans-serif;
+}
+
+.signup-button:hover {
+  background: linear-gradient(135deg, #e55d00, #ffa733);
+}
+
+.login-link {
+  text-align: center;
+  margin-top: 1rem;
+  font-size: 0.9rem;
+  color: #555;
+}
+
+.login-link a {
+  color: #4e54c8;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.login-link a:hover {
+  text-decoration: underline;
+}
+
+/* --- WALLET APP STYLES --- */
+.panel {
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  margin-bottom: 16px;
+}
+
+.toolbar {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 12px !important;
+}
+
+.btn {
+  background: #4e73df;
+  color: white;
+  border: none;
+  padding: 10px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: background 0.2s;
+}
+
+.btn:hover {
+  background: #2e59d9;
+}
+
+.btn-secondary {
+  background: #858796;
+}
+
+.btn-secondary:hover {
+  background: #60616f;
+}
+
+.field {
+  margin-bottom: 15px;
+}
+
+.field label {
+  display: block;
+  font-weight: bold;
+  margin-bottom: 5px;
+  color: #333;
+}
+
+.field input, .field select {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #d1d3e2;
+  border-radius: 6px;
+  font-size: 14px;
+  box-sizing: border-box;
+}
+
+.field input:focus, .field select:focus {
+  outline: none;
+  border-color: #4e73df;
+  box-shadow: 0 0 0 0.2rem rgba(78, 115, 223, 0.25);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+@media (max-width: 768px) {
+  .row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.col {
+  min-width: 0;
+}
+
+/* Card Preview Styles */
+.preview {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 16px;
+  padding: 20px;
+  color: white;
+  min-height: 250px;
+  position: relative;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+}
+
+.chip {
+  width: 45px;
+  height: 35px;
+  background: linear-gradient(135deg, #f5f5dc, #d4af37);
+  border-radius: 6px;
+  margin-bottom: 20px;
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.2);
+}
+
+.logo {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  max-width: 60px;
+  max-height: 40px;
+}
+
+.label {
+  font-size: 11px;
+  opacity: 0.8;
+  margin-top: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.value {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+/* Cards Grid */
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 20px;
+}
+
+.card {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 16px;
+  padding: 20px;
+  color: white;
+  position: relative;
+  min-height: 180px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+  transition: transform 0.2s;
+  cursor: pointer;
+}
+
+.card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 25px rgba(0,0,0,0.2);
+}
+
+.delete-card-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: rgba(255, 0, 0, 0.8);
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 30px;
+  height: 30px;
+  cursor: pointer;
+  font-size: 18px;
+  line-height: 1;
+  transition: background 0.2s;
+}
+
+.delete-card-btn:hover {
+  background: rgba(255, 0, 0, 1);
+}
+
+.card-barcode {
+  margin-top: 10px;
+  background: white;
+  padding: 5px;
+  border-radius: 4px;
+}
+
+.muted {
+  color: #858796;
+  font-size: 13px;
+}
+
+/* Search Input */
+#search {
+  flex: 1;
+  min-width: 200px;
+  padding: 10px;
+  border: 1px solid #d1d3e2;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+#search:focus {
+  outline: none;
+  border-color: #4e73df;
+  box-shadow: 0 0 0 0.2rem rgba(78, 115, 223, 0.25);
+}
+

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>POTLENG - Sign Up</title>
+  <link rel="stylesheet" href="../assets/css/style.css" />
+</head>
+<body>
+  <div class="container">
+    <!-- The signup form -->
+    <form class="signup-form" id="signupForm">
+      <!-- App name -->
+      <h1>POTLENG</h1>
+      <p class="subtitle"><i>Sepache sa Bophelo</i></p>
+      <!-- Full Name field -->
+      <div class="form-group">
+        <label for="name">Full Name</label>
+        <input type="text" id="name" name="name" placeholder="John Doe" required />
+      </div>
+      <!-- Email field -->
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <input type="email" id="email" name="email" placeholder="you@example.com" required />
+      </div>
+      <!-- Password field -->
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" placeholder="••••••••" required />
+      </div>
+      <!-- Confirm Password field -->
+      <div class="form-group">
+        <label for="confirmPassword">Confirm Password</label>
+        <input type="password" id="confirmPassword" name="confirmPassword" placeholder="••••••••" required />
+      </div>
+      <!-- Submit button -->
+      <button type="submit" class="signup-button">Sign Up</button>
+      <!-- Link for users who already have an account -->
+      <p class="login-link">Already have an account? <a href="login.html">Log In</a></p>
+    </form>
+  </div>
+
+  <!-- Firebase SDK -->
+  <script type="module">
+    // Import Firebase modules
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+    import { getAuth, createUserWithEmailAndPassword, updateProfile } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
+    import { getFirestore, doc, setDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+
+    // Firebase configuration - REPLACE WITH YOUR FIREBASE CONFIG
+    const firebaseConfig = {
+      apiKey: "AIzaSyDy4IfPYjtak1UMvRwhQOmH9GQ59DxhDVU",
+      authDomain: "potleng-7241b.firebaseapp.com",
+      projectId: "potleng-7241b",
+      storageBucket: "potleng-7241b.firebasestorage.app",
+      messagingSenderId: "735958878111",
+      appId: "1:735958878111:web:b0fae4ec431384a2529faa",
+      measurementId: "G-VFFSMXDNM9"
+    };
+
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // Validation function
+    function validatePasswords() {
+      const password = document.getElementById('password').value;
+      const confirmPassword = document.getElementById('confirmPassword').value;
+
+      if (password !== confirmPassword) {
+        alert('Passwords do not match. Please try again.');
+        return false;
+      }
+
+      if (password.length < 6) {
+        alert('Password must be at least 6 characters long.');
+        return false;
+      }
+
+      return true;
+    }
+
+    // Register form handler
+    const signupForm = document.getElementById("signupForm");
+    signupForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      
+      if (!validatePasswords()) {
+        return;
+      }
+
+      const name = document.getElementById("name").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+      const submitBtn = signupForm.querySelector('button[type="submit"]');
+      
+      try {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Creating account...';
+        
+        // Create user with Firebase Authentication
+        const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+        const user = userCredential.user;
+        
+        // Update user profile with display name
+        await updateProfile(user, {
+          displayName: name
+        });
+        
+        // Store additional user data in Firestore (requires admin approval)
+        await setDoc(doc(db, 'users', user.uid), {
+          full_name: name,
+          email: email,
+          approved: false,  // Requires admin approval
+          created_at: serverTimestamp()
+        });
+        
+        // Get the ID token
+        const idToken = await user.getIdToken();
+        
+        // Store authentication data
+        localStorage.setItem('isLoggedIn', 'true');
+        localStorage.setItem('userEmail', user.email);
+        localStorage.setItem('userId', user.uid);
+        localStorage.setItem('firebaseToken', idToken);
+        
+        alert('Account created successfully! Please wait for admin approval before accessing the app.');
+        
+        // Redirect to login page (user needs approval first)
+        window.location.href = "login.html";
+      } catch (error) {
+        console.error("Registration error:", error);
+        let errorMessage = "Registration failed. Please try again.";
+        
+        switch(error.code) {
+          case 'auth/email-already-in-use':
+            errorMessage = "This email is already registered.";
+            break;
+          case 'auth/invalid-email':
+            errorMessage = "Invalid email address.";
+            break;
+          case 'auth/operation-not-allowed':
+            errorMessage = "Email/password accounts are not enabled.";
+            break;
+          case 'auth/weak-password':
+            errorMessage = "Password is too weak. Use at least 6 characters.";
+            break;
+        }
+        
+        alert(errorMessage);
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Sign Up';
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Welcome to POTLENG Digital Wallet</title>
+  <link rel="stylesheet" href="../assets/css/style.css" />
+
+  <style>
+    /* === Floating Chatbot Styling === */
+    .chatbot-button {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 60px;
+      height: 60px;
+      font-size: 24px;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+      transition: transform 0.2s ease;
+    }
+
+    .chatbot-button:hover {
+      transform: scale(1.1);
+    }
+
+    .chatbot-window {
+      position: fixed;
+      bottom: 90px;
+      right: 20px;
+      width: 320px;
+      max-width: 90vw;
+      background: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      font-family: "Poppins", sans-serif;
+      transition: all 0.3s ease;
+    }
+
+    .chatbot-header {
+      background: #007bff;
+      color: white;
+      padding: 12px;
+      font-weight: bold;
+      text-align: center;
+      letter-spacing: 0.5px;
+    }
+
+    .chatbot-messages {
+      padding: 10px;
+      height: 260px;
+      overflow-y: auto;
+      font-size: 14px;
+    }
+
+    .chatbot-input {
+      display: flex;
+      border-top: 1px solid #ccc;
+    }
+
+    .chatbot-input input {
+      flex: 1;
+      border: none;
+      padding: 10px;
+      outline: none;
+      font-family: inherit;
+    }
+
+    .chatbot-input button {
+      border: none;
+      background: #007bff;
+      color: white;
+      padding: 10px 15px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.2s ease;
+    }
+
+    .chatbot-input button:hover {
+      background: #0056b3;
+    }
+
+    .user-message {
+      text-align: right;
+      color: #333;
+      margin: 8px 0;
+      word-wrap: break-word;
+    }
+
+    .bot-message {
+      text-align: left;
+      color: #007bff;
+      margin: 8px 0;
+      word-wrap: break-word;
+    }
+
+    /* Welcome container styling - original colors preserved */
+    .welcome-container {
+      text-align: center;
+      padding: 50px 20px;
+      min-height: 100vh;
+      background-color: #007bff; /* original blue background */
+    }
+
+    .welcome-container h1 {
+      color: white; /* original text color */
+    }
+
+    .welcome-container p {
+      color: white; /* original text color */
+      font-style: italic;
+      font-size: 1.1em;
+      margin-top: -10px;
+    }
+
+    .welcome-actions {
+      margin-top: 20px;
+    }
+
+    .login-btn, .logout-btn {
+      padding: 10px 20px;
+      margin: 5px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 1em;
+      color: white;
+      transition: background 0.3s ease;
+    }
+
+    .login-btn {
+      background-color: #28a745;
+    }
+
+    .login-btn:hover {
+      background-color: #218838;
+    }
+
+    .logout-btn {
+      background-color: #dc3545;
+    }
+
+    .logout-btn:hover {
+      background-color: #c82333;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="welcome-container">
+    <!-- Logo -->
+    <img src="https://cdn-icons-png.flaticon.com/512/743/743007.png" 
+         alt="Wallet Icon" 
+         class="wallet-icon" 
+         width="100" />
+
+    <!-- Greeting -->
+    <h1>Welcome to POTLENG</h1>
+    <p>Sepache sa Bophelo</p>
+
+    <!-- Dynamic Welcome -->
+    <p id="welcome-message">Loading your profile...</p>
+
+    <!-- Action Buttons -->
+    <div class="welcome-actions">
+      <button id="go-to-wallet" class="login-btn">Go to Wallet</button>
+      <button id="logout-btn" class="logout-btn">Logout</button>
+    </div>
+  </div>
+
+  <!-- Floating Chat Button -->
+  <button class="chatbot-button" id="chatbotToggle" aria-label="Open chat with Potleng Assistant">💬</button>
+
+  <!-- Chatbot Window -->
+  <div class="chatbot-window" id="chatbotWindow">
+    <div class="chatbot-header">💬 POTLENG Assistant</div>
+
+    <div class="chatbot-messages" id="chatbotMessages">
+      <!-- Initial bot greeting will be inserted dynamically -->
+    </div>
+
+    <div class="chatbot-input">
+      <input type="text" id="chatInput" placeholder="Type a message..." />
+      <button id="sendBtn">Send</button>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+    import { getAuth, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
+
+    // Firebase configuration
+    const firebaseConfig = {
+      apiKey: "AIzaSyDy4IfPYjtak1UMvRwhQOmH9GQ59DxhDVU",
+      authDomain: "potleng-7241b.firebaseapp.com",
+      projectId: "potleng-7241b",
+      storageBucket: "potleng-7241b.firebasestorage.app",
+      messagingSenderId: "735958878111",
+      appId: "1:735958878111:web:b0fae4ec431384a2529faa",
+      measurementId: "G-VFFSMXDNM9"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    const welcomeMsg = document.getElementById("welcome-message");
+    const goToWalletBtn = document.getElementById("go-to-wallet");
+    const logoutBtn = document.getElementById("logout-btn");
+
+    // === AUTH STATE HANDLER ===
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        const email = user.email || localStorage.getItem('userEmail');
+        welcomeMsg.textContent = `Hi ${email}! 👋 Welcome back to your digital wallet.`;
+      } else {
+        window.location.href = "login.html"; // Redirect if not logged in
+      }
+    });
+
+    // === NAVIGATION ===
+    goToWalletBtn.addEventListener("click", () => {
+      window.location.href = "index.html";
+    });
+
+    logoutBtn.addEventListener("click", async () => {
+      await signOut(auth);
+      localStorage.clear();
+      window.location.href = "login.html";
+    });
+
+    // === CHATBOT INTERACTION ===
+    const chatbotToggle = document.getElementById("chatbotToggle");
+    const chatbotWindow = document.getElementById("chatbotWindow");
+    const chatMessages = document.getElementById("chatbotMessages");
+    const chatInput = document.getElementById("chatInput");
+    const sendBtn = document.getElementById("sendBtn");
+
+    function addInitialGreeting() {
+      const initialMsg = document.createElement("div");
+      initialMsg.className = "bot-message";
+      initialMsg.textContent = generateBotReply("hello");
+      chatMessages.appendChild(initialMsg);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    chatbotToggle.addEventListener("click", () => {
+      const isVisible = chatbotWindow.style.display === "flex";
+      chatbotWindow.style.display = isVisible ? "none" : "flex";
+      if (!isVisible) {
+        chatInput.focus();
+        if (!chatMessages.hasChildNodes()) addInitialGreeting();
+      }
+    });
+
+    sendBtn.addEventListener("click", sendMessage);
+    chatInput.addEventListener("keypress", (e) => {
+      if (e.key === "Enter") sendMessage();
+    });
+
+    function sendMessage() {
+      const message = chatInput.value.trim();
+      if (!message) return;
+
+      const userMsg = document.createElement("div");
+      userMsg.className = "user-message";
+      userMsg.textContent = message;
+      chatMessages.appendChild(userMsg);
+      chatInput.value = "";
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+
+      const typingIndicator = document.createElement("div");
+      typingIndicator.className = "bot-message";
+      typingIndicator.textContent = "Typing...";
+      chatMessages.appendChild(typingIndicator);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+
+      setTimeout(() => {
+        typingIndicator.remove();
+        const botMsg = document.createElement("div");
+        botMsg.className = "bot-message";
+        botMsg.textContent = generateBotReply(message.toLowerCase());
+        chatMessages.appendChild(botMsg);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+      }, 1000);
+    }
+
+    // === HUMANIZED RESPONSES ===
+    function generateBotReply(message) {
+      const messages = {
+        greeting: [
+          "👋 Hi there! Welcome to POTLENG Digital Wallet.",
+          "💳 Ready to store all your cards in one place?",
+          "🌟 Sepache sa Bophelo — your digital wallet companion.",
+          "😊 Hello! How can I make your wallet experience easier today?"
+        ],
+        onboarding: [
+          "🆕 Want to create an account or log in? I can help!",
+          "📱 Add your first card now to get started.",
+          "🧭 Need a tour of the wallet features? Just ask me.",
+          "✅ Let's secure your wallet in just a few steps."
+        ],
+        features: [
+          "💳 You can store bank cards, loyalty cards, and IDs here.",
+          "📂 Want to upload a new card? Say 'Add card'.",
+          "🏷 Check your loyalty points or balances anytime.",
+          "📤 Backup your cards safely to avoid losing them."
+        ],
+        security: [
+          "🔐 Your data is protected with top-level encryption.",
+          "🛡 We never share your personal info without permission.",
+          "🕵‍♂ Your wallet is private and secure — only you can access it."
+        ],
+        support: [
+          "💬 How can I help you today?",
+          "❓ Need guidance on adding or removing cards? I can explain.",
+          "📞 Facing issues? I can connect you to support.",
+          "📝 Want tips on managing your wallet efficiently?"
+        ],
+        idle: [
+          "⏳ Still there? I'm here whenever you're ready.",
+          "🌙 Taking a break? Your wallet is safe and ready.",
+          "😊 Need more time? I'll wait until you're ready to continue."
+        ],
+        friendly: [
+          "🙌 Thanks for trusting POTLENG!",
+          "☕ Grab a coffee while I fetch your wallet info.",
+          "🌟 Great to see you again!",
+          "🎉 You're all set! Enjoy your digital wallet experience."
+        ]
+      };
+
+      function randomMessage(category) {
+        const list = messages[category];
+        return list[Math.floor(Math.random() * list.length)];
+      }
+
+      if (/hello|hi|hey/.test(message)) return randomMessage("greeting");
+      if (/help|guide|support/.test(message)) return randomMessage("support");
+      if (/wallet|card|balance/.test(message)) return randomMessage("features");
+      if (/login|sign in|account/.test(message)) return randomMessage("onboarding");
+      if (/logout|sign out/.test(message)) return "To log out, just click the red 'Logout' button on this page.";
+      if (/thank|thanks/.test(message)) return randomMessage("friendly");
+      if (/bye|goodbye/.test(message)) return "Goodbye for now 👋 Stay safe and keep your cards secure with POTLENG!";
+      
+      return "Hmm 🤔 I'm not sure about that, but I can help with wallet, login, or account questions.";
+    }
+  </script>
+</body>
+</html>

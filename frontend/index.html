@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Potleng Wallet</title>
+  <link rel="stylesheet" href="../assets/css/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #4e54c8, #8f94fb);
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .app {
+      width: 360px;
+      background: transparent;
+    }
+    .menu {
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+    .add-btn {
+      background: #4e73df;
+      color: white;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 0;
+      font-size: 18px;
+      font-weight: bold;
+      margin-bottom: 24px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+      transition: background 0.2s;
+      width: 100%;
+      letter-spacing: 1px;
+    }
+    .add-btn:hover {
+      background: #2e59d9;
+    }
+    .menu-option {
+      display: flex;
+      align-items: center;
+      background: linear-gradient(145deg, #4facfe, #00f2fe);
+      border-radius: 18px;
+      padding: 15px;
+      margin-bottom: 20px;
+      cursor: pointer;
+      box-shadow: 0 8px 15px rgba(0,0,0,0.2), inset 0 2px 4px rgba(255,255,255,0.2);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .menu-option:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 12px 20px rgba(0,0,0,0.25), inset 0 3px 5px rgba(255,255,255,0.3);
+    }
+    .icon {
+      width: 50px;
+      height: 50px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 15px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 22px;
+      color: white;
+      margin-right: 15px;
+      box-shadow: inset 0 2px 4px rgba(255,255,255,0.2), 0 4px 8px rgba(0,0,0,0.15);
+    }
+    .menu-option:nth-child(2) { background: linear-gradient(145deg, #4facfe, #00f2fe); }
+    .menu-option:nth-child(3) { background: linear-gradient(145deg, #ff9966, #ff5e62); }
+    .menu-option:nth-child(4) { background: linear-gradient(145deg, #a18cd1, #fbc2eb); }
+    .menu-option:nth-child(5) { background: linear-gradient(145deg, #56ab2f, #a8e063); }
+    .menu-option:nth-child(6) { background: linear-gradient(145deg, #ffcc00, #ff9900); }
+    .text {
+      font-size: 16px;
+      font-weight: bold;
+      color: white;
+    }
+    .back-btn {
+      background: #ff4d4d;
+      color: white;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      margin-bottom: 10px;
+      box-shadow: 0 5px 10px rgba(0,0,0,0.2);
+      transition: background 0.2s ease;
+    }
+    .back-btn:hover {
+      background: #e63e3e;
+    }
+    .nav-btn {
+      position: fixed;
+      top: 24px;
+      left: 24px;
+      background: #4e73df;
+      color: white;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      z-index: 100;
+      box-shadow: 0 5px 10px rgba(0,0,0,0.2);
+      transition: background 0.2s ease;
+    }
+    .nav-btn:hover {
+      background: #2e59d9;
+    }
+    .logout-btn {
+      position: fixed;
+      top: 24px;
+      right: 24px;
+      background: #ff4d4d;
+      color: white;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      z-index: 100;
+      box-shadow: 0 5px 10px rgba(0,0,0,0.2);
+      transition: background 0.2s ease;
+    }
+    .logout-btn:hover {
+      background: #e63e3e;
+    }
+    #wallet-section {
+      display: none;
+      max-width: 900px;
+      margin: 0 auto;
+      background: rgba(255,255,255,0.95);
+      border-radius: 18px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+      padding: 24px 16px;
+    }
+    @media (max-width: 900px) {
+      #wallet-section { padding: 8px 2px; }
+    }
+  </style>
+</head>
+<body>
+<!-- Navigation and Logout Buttons (Always visible) -->
+<button id="nav-btn" class="nav-btn" onclick="toggleNavigation()" style="display: none;">Menu</button>
+<button class="logout-btn" onclick="logout()">Logout</button>
+
+<div class="app">
+  <!-- Menu -->
+  <div class="menu" id="menu">
+    <button class="add-btn" onclick="openAddCard()">+ Add Card / Scan</button>
+    <div class="menu-option" onclick="showWallet('bank')">
+      <div class="icon">B</div>
+      <div class="text">Banking Cards</div>
+    </div>
+    <div class="menu-option" onclick="showWallet('store')">
+      <div class="icon">S</div>
+      <div class="text">Loyalty Cards</div>
+    </div>
+    <div class="menu-option" onclick="showWallet('membership')">
+      <div class="icon">M</div>
+      <div class="text">Membership Cards</div>
+    </div>
+    <div class="menu-option" onclick="showWallet('personal')">
+      <div class="icon">P</div>
+      <div class="text">Personal Information</div>
+    </div>
+    <div class="menu-option" onclick="showWallet('documents')">
+      <div class="icon">D</div>
+      <div class="text">Documents</div>
+    </div>
+  </div>
+</div>
+
+<!-- Wallet Section (hidden by default) -->
+<div id="wallet-section">
+  <button class="back-btn" onclick="goBack()">Back</button>
+  <div class="panel toolbar" id="main-toolbar" style="display:flex;">
+    <button class="btn" onclick="showCategory('id')">ID</button>
+    <button class="btn" onclick="showCategory('license')">License</button>
+    <button class="btn" onclick="showCategory('store')">Store Cards</button>
+    <button class="btn btn-secondary" onclick="showCategory('bank')">Bank Cards</button>
+    <input type="text" id="search" placeholder="Search card name..." oninput="searchCards()"/>
+  </div>
+  <div class="row" id="main-app" style="display:grid;">
+    <div class="col">
+      <!-- Add Card Form -->
+      <div class="panel" id="add-card-panel">
+        <h2 style="margin-top:0;">Add a New Card</h2>
+        <form id="add-card-form">
+          <div class="field">
+            <label for="nickname">Card Nickname</label>
+            <input type="text" id="nickname" required />
+          </div>
+          <div class="field">
+            <label for="type">Card Type</label>
+            <select id="type" required>
+              <option value="bank">Bank Card</option>
+              <option value="store">Store Card</option>
+              <option value="id">ID</option>
+              <option value="license">License</option>
+            </select>
+          </div>
+          <div id="bank-fields">
+            <div class="field">
+              <label for="card_name">Cardholder Name</label>
+              <input type="text" id="card_name" />
+            </div>
+            <div class="field" id="card-number-field">
+              <label for="card_number">Card Number</label>
+              <input type="text" id="card_number" />
+            </div>
+            <div class="field">
+              <label for="expiry">Expiry Date</label>
+              <input type="text" id="expiry" />
+            </div>
+          </div>
+          <button type="submit" class="btn">Add Card</button>
+        </form>
+      </div>
+      <div class="panel" style="margin-top:16px;" id="cards-panel">
+        <h2 style="margin-top:0;">Cards</h2>
+        <div id="cards-container" class="cards-grid"></div>
+      </div>
+      <!-- Personal Info Panel (hidden by default) -->
+      <div class="panel" id="personal-info-panel" style="display:none; margin-top:16px;">
+        <h2 style="margin-top:0;">Personal Information</h2>
+        <div id="personal-info-content">
+          <!-- Filled by JS -->
+        </div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="panel">
+        <h2 style="margin-top:0;">Preview</h2>
+        <div id="preview" class="preview">
+          <div class="chip"></div>
+          <img id="card-logo" src="" class="logo"/>
+          <div class="label">Nickname</div>
+          <div id="p-nickname" class="value">—</div>
+          <div class="label">Type</div>
+          <div id="p-type" class="value">—</div>
+          <div class="label">Name</div>
+          <div id="p-name" class="value">—</div>
+          <div class="label">Number / Barcode</div>
+          <div id="p-number" class="value">—</div>
+          <svg id="preview-barcode" style="margin-top:8px;"></svg>
+          <div class="label">Expiry</div>
+          <div id="p-expiry" class="value">—</div>
+        </div>
+        <p class="muted" style="margin-top:10px;">Live preview updates as you type or scan.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="../assets/js/firebase-app.js"></script>
+<script>
+  let scannedValue = null;
+
+  // Show/hide navigation button based on view
+  function updateNavButton() {
+    const navBtn = document.getElementById('nav-btn');
+    const walletSection = document.getElementById('wallet-section');
+    
+    if (walletSection.style.display === 'block') {
+      navBtn.style.display = 'block';
+    } else {
+      navBtn.style.display = 'none';
+    }
+  }
+
+  // Toggle navigation - go back to main menu
+  function toggleNavigation() {
+    goBack();
+  }
+
+  // Show wallet section and hide menu
+  function showWallet(category) {
+    document.querySelector('.app').style.display = 'none';
+    document.getElementById('wallet-section').style.display = 'block';
+    updateNavButton();
+
+    // If personal info, show that panel, hide cards/add form
+    if (category === 'personal') {
+      document.getElementById('add-card-panel').style.display = 'none';
+      document.getElementById('cards-panel').style.display = 'none';
+      document.getElementById('personal-info-panel').style.display = '';
+      showPersonalInfo();
+    } else {
+      // Show only cards of the selected category
+      showCategory(category);
+      document.getElementById('add-card-panel').style.display = 'none';
+      document.getElementById('cards-panel').style.display = '';
+      document.getElementById('personal-info-panel').style.display = 'none';
+      document.getElementById('cards-container').scrollIntoView({behavior: "smooth"});
+    }
+  }
+
+  function goBack() {
+    document.getElementById('wallet-section').style.display = 'none';
+    document.querySelector('.app').style.display = 'block';
+    updateNavButton();
+    // Reset add card form visibility
+    document.getElementById('add-card-panel').style.display = '';
+    document.getElementById('cards-panel').style.display = '';
+    document.getElementById('personal-info-panel').style.display = 'none';
+  }
+
+  function openAddCard() {
+    document.querySelector('.app').style.display = 'none';
+    document.getElementById('wallet-section').style.display = 'block';
+    updateNavButton();
+    document.getElementById('add-card-panel').style.display = '';
+    document.getElementById('cards-panel').style.display = '';
+    document.getElementById('personal-info-panel').style.display = 'none';
+    document.getElementById('add-card-form').reset();
+    document.getElementById('add-card-panel').scrollIntoView({behavior: "smooth"});
+    showCategory();
+  }
+
+  document.getElementById('add-card-form').addEventListener('submit', function(e) {
+    setTimeout(function() {
+      var type = document.getElementById('type').value;
+      showCategory(type);
+      document.getElementById('add-card-panel').style.display = 'none';
+      document.getElementById('cards-panel').style.display = '';
+      document.getElementById('personal-info-panel').style.display = 'none';
+      document.getElementById('cards-container').scrollIntoView({behavior: "smooth"});
+    }, 100);
+  });
+
+  // Show user info from localStorage
+  function showPersonalInfo() {
+    var email = localStorage.getItem('userEmail') || 'Unknown';
+    document.getElementById('personal-info-content').innerHTML = `
+      <p><strong>Email:</strong> ${email}</p>
+    `;
+  }
+
+  function logout() {
+    localStorage.removeItem('isLoggedIn');
+    window.location.href = "welcome.html";
+  }
+</script>
+</body>
+</html>
